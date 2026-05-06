@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RedConnect Pendonor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="layout">
+    <div class="sidebar">
+        <h2>RedConnect</h2>
+        <a href="user.html">Beranda</a>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <div class="main">
+        <h1>Halaman Pendonor</h1>
+
+        <div class="card">
+            <h3>Selamat datang, Pendonor</h3>
+            <p>Di halaman ini pendonor dapat melihat data dan jadwal donor.</p>
+        </div>
+<div class="card">
+    <h3>Hubungi Admin</h3>
+    <p>Jika ingin mendaftar sebagai pendonor atau memperbarui data, silakan hubungi admin.</p>
+
+    <a href="https://wa.me/6282128183142?text=Halo%20Admin%20RedConnect%2C%20saya%20ingin%20mendaftar%20atau%20memperbarui%20data%20pendonor." target="_blank">
+        <button>Hubungi Admin via WhatsApp</button>
+    </a>
+</div>
+        <h2>Data Pendonor</h2>
+        <div id="list"></div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyA0yqRMJmhdDAPKlEzDS0zoZuYj6uFngf8",
+    authDomain: "redconnect-4ad59.firebaseapp.com",
+    projectId: "redconnect-4ad59",
+    storageBucket: "redconnect-4ad59.appspot.com",
+    messagingSenderId: "25969859784",
+    appId: "1:25969859784:web:3f544487604fce883e59fd"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+window.db = db;
+window.collection = collection;
+window.getDocs = getDocs;
+
+onAuthStateChanged(auth, function(user) {
+    if (!user) {
+        alert("Silakan login dulu");
+        window.location.href = "login.html";
+    } else {
+        tampilkanDataUser();
+    }
+});
+
+window.logout = function() {
+    signOut(auth).then(function() {
+        window.location.href = "login.html";
+    });
+};
+</script>
+
+<script src="user.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login RedConnect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+
+<div class="auth-card">
+    <h1>RedConnect</h1>
+    <h2>Login</h2>
+    <p>Masuk untuk mengakses sistem donor darah.</p>
+
+    <!-- NOTIFIKASI -->
+    <div id="message"></div>
+
+    <!-- EMAIL -->
+    <input type="email" id="email" placeholder="Email">
+
+    <!-- PASSWORD + ICON -->
+    <div class="password-box">
+        <input type="password" id="password" placeholder="Password">
+        <span class="eye" onclick="togglePassword()">👁</span>
+    </div>
+
+    <!-- BUTTON -->
+    <button onclick="login()">Login</button>
+
+    <p class="auth-link">
+        Belum punya akun? <a href="register.html">Daftar</a>
+    </p>
+</div>
+
+<!-- FIREBASE SCRIPT -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyA0yqRMJmhdDAPKlEzDS0zoZuYj6uFngf8",
+    authDomain: "redconnect-4ad59.firebaseapp.com",
+    projectId: "redconnect-4ad59",
+    storageBucket: "redconnect-4ad59.appspot.com",
+    messagingSenderId: "25969859784",
+    appId: "1:25969859784:web:3f544487604fce883e59fd"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// FUNCTION NOTIF
+function showMessage(text, type) {
+    const message = document.getElementById("message");
+    message.innerHTML = text;
+    message.className = type;
+}
+
+// LOGIN FUNCTION
+window.login = async function() {
+    let email = document.getElementById("email").value.trim();
+    let password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        showMessage("Isi email dan password terlebih dahulu.", "error-message");
+        return;
+    }
+
+    try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const uid = userCredential.user.uid;
+
+        const snapshot = await getDocs(collection(db, "users"));
+        let role = "pendonor";
+
+        snapshot.forEach((docItem) => {
+            let data = docItem.data();
+            if (data.uid === uid) {
+                role = data.role;
+            }
+        });
+
+        showMessage("Login berhasil! Mengalihkan...", "success-message");
+
+        setTimeout(() => {
+            if (role === "admin") {
+                window.location.href = "dashboard.html";
+            } else {
+                window.location.href = "user.html";
+            }
+        }, 800);
+
+    } catch (error) {
+        showMessage("Email atau password salah.", "error-message");
+    }
+};
+</script>
+
+<!-- TOGGLE PASSWORD -->
+<script>
+window.togglePassword = function() {
+    const password = document.getElementById("password");
+    password.type = password.type === "password" ? "text" : "password";
+};
+</script>
+
+</body>
+</html>

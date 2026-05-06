@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Laporan</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="layout">
+    <div class="sidebar">
+        <h2>❤️ RedConnect</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="data.html">Data Pendonor</a>
+        <a href="laporan.html">Laporan</a>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <div class="main">
+        <h1>Laporan</h1>
+
+        <h2>Statistik Golongan Darah</h2>
+        <div id="stats"></div>
+
+        <h2>Total Data</h2>
+        <div id="total"></div>
+
+        <h2>Data per Kota</h2>
+        <div id="kota"></div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA0yqRMJmhdDAPKlEzDS0zoZuYj6uFngf8",
+  authDomain: "redconnect-4ad59.firebaseapp.com",
+  projectId: "redconnect-4ad59",
+  storageBucket: "redconnect-4ad59.appspot.com",
+  messagingSenderId: "25969859784",
+  appId: "1:25969859784:web:3f544487604fce883e59fd"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+onAuthStateChanged(auth, (user) => {
+    if (!user) {
+        alert("Silakan login dulu!");
+        window.location.href = "login.html";
+    } else {
+        hitungLaporan();
+    }
+});
+
+async function hitungLaporan() {
+    const querySnapshot = await getDocs(collection(db, "pendonor"));
+
+    let stats = { A: 0, B: 0, AB: 0, O: 0 };
+    let kota = {};
+    let total = 0;
+
+    querySnapshot.forEach((doc) => {
+        let p = doc.data();
+        total++;
+
+        let golongan = p.golongan || p.gol;
+
+        if (golongan === "A") stats.A++;
+        else if (golongan === "B") stats.B++;
+        else if (golongan === "AB") stats.AB++;
+        else if (golongan === "O") stats.O++;
+
+        let namaKota = p.kota || "Tidak diketahui";
+        kota[namaKota] = (kota[namaKota] || 0) + 1;
+    });
+
+    document.getElementById("stats").innerHTML = `
+        <div class="card a">A: ${stats.A}</div>
+        <div class="card b">B: ${stats.B}</div>
+        <div class="card ab">AB: ${stats.AB}</div>
+        <div class="card o">O: ${stats.O}</div>
+    `;
+
+    document.getElementById("total").innerHTML =
+        `<div class="card">Total: ${total} orang</div>`;
+
+    let kotaHTML = "";
+    for (let k in kota) {
+        kotaHTML += `<div class="card">${k}: ${kota[k]} orang</div>`;
+    }
+
+    document.getElementById("kota").innerHTML = kotaHTML;
+}
+
+window.logout = function () {
+    signOut(auth).then(() => {
+        alert("Logout berhasil");
+        window.location.href = "login.html";
+    });
+};
+</script>
+
+</body>
+</html>

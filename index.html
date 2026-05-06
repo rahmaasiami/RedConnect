@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RedConnect</title>
+</head>
+<body>
+
+<h2>Loading...</h2>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyA0yqRMJmhdDAPKlEzDS0zoZuYj6uFngf8",
+    authDomain: "redconnect-4ad59.firebaseapp.com",
+    projectId: "redconnect-4ad59",
+    storageBucket: "redconnect-4ad59.appspot.com",
+    messagingSenderId: "25969859784",
+    appId: "1:25969859784:web:3f544487604fce883e59fd"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+onAuthStateChanged(auth, async function(user) {
+    if (!user) {
+        window.location.href = "login.html";
+    } else {
+        const snapshot = await getDocs(collection(db, "users"));
+        let role = "pendonor";
+
+        snapshot.forEach(doc => {
+            let data = doc.data();
+            if (data.uid === user.uid) {
+                role = data.role;
+            }
+        });
+
+        if (role === "admin") {
+            window.location.href = "dashboard.html";
+        } else {
+            window.location.href = "user.html";
+        }
+    }
+});
+</script>
+
+</body>
+</html>

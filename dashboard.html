@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RedConnect Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="layout">
+    <div class="sidebar">
+        <h2>RedConnect</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="data.html">Data Pendonor</a>
+        <a href="laporan.html">Laporan</a>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <div class="main">
+        <h1>Dashboard Pendonor</h1>
+
+        <div class="form donor-form">
+            <input type="hidden" id="editId">
+
+            <input type="text" id="nama" placeholder="Nama">
+
+            <select id="golongan">
+                <option value="">Pilih Golongan</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="AB">AB</option>
+                <option value="O">O</option>
+            </select>
+            <div class="field">
+                <label>Jadwal Donor</label>
+                <input type="date" id="jadwal">
+            </div>
+
+            <div class="field">
+                <label>Donor Terakhir</label>
+                <input type="date" id="donorTerakhir">
+            </div>
+                <input type="text" id="kota" placeholder="Kota">
+           <div class="btn-group">
+    <button onclick="ambilLokasi()">Ambil Lokasi</button>
+    <button onclick="simpanData()">Simpan</button>
+</div>
+        </div>
+
+        <h2>Cari Pendonor</h2>
+
+        <div class="form search-form">
+            <select id="filterGolongan">
+                <option value="">Semua Golongan</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="AB">AB</option>
+                <option value="O">O</option>
+            </select>
+
+            <input type="text" id="filterKota" placeholder="Cari Kota">
+
+            <button onclick="filterData()">Cari</button>
+            <button onclick="tampilkanData()">Tampilkan Semua</button>
+        </div>
+
+        <h2>Data Pendonor</h2>
+        <div id="list"></div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs,
+    deleteDoc,
+    doc,
+    updateDoc
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyA0yqRMJmhdDAPKlEzDS0zoZuYj6uFngf8",
+    authDomain: "redconnect-4ad59.firebaseapp.com",
+    projectId: "redconnect-4ad59",
+    storageBucket: "redconnect-4ad59.appspot.com",
+    messagingSenderId: "25969859784",
+    appId: "1:25969859784:web:3f544487604fce883e59fd"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+window.db = db;
+window.collection = collection;
+window.addDoc = addDoc;
+window.getDocs = getDocs;
+window.deleteDoc = deleteDoc;
+window.doc = doc;
+window.updateDoc = updateDoc;
+
+onAuthStateChanged(auth, function(user) {
+    if (!user) {
+        alert("Silakan login dulu");
+        window.location.href = "login.html";
+    } else {
+        tampilkanData();
+    }
+});
+
+window.logout = function() {
+    signOut(auth).then(function() {
+        alert("Logout berhasil");
+        window.location.href = "login.html";
+    });
+};
+</script>
+
+<script src="script.js"></script>
+
+</body>
+</html>

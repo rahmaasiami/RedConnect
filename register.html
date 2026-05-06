@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register RedConnect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+
+<div class="auth-card">
+    <h1>RedConnect</h1>
+    <h2>Daftar</h2>
+    <p>Buat akun untuk mulai donor darah.</p>
+
+    <!-- NOTIFIKASI -->
+    <div id="message"></div>
+
+    <!-- EMAIL -->
+    <input type="email" id="email" placeholder="Email">
+
+    <!-- PASSWORD + ICON -->
+    <div class="password-box">
+        <input type="password" id="password" placeholder="Password">
+        <span class="eye" onclick="togglePassword()">👁</span>
+    </div>
+
+    <!-- BUTTON -->
+    <button onclick="register()">Daftar</button>
+
+    <p class="auth-link">
+        Sudah punya akun? <a href="login.html">Login</a>
+    </p>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyA0yqRMJmhdDAPKlEzDS0zoZuYj6uFngf8",
+    authDomain: "redconnect-4ad59.firebaseapp.com",
+    projectId: "redconnect-4ad59",
+    storageBucket: "redconnect-4ad59.appspot.com",
+    messagingSenderId: "25969859784",
+    appId: "1:25969859784:web:3f544487604fce883e59fd"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// NOTIF FUNCTION
+function showMessage(text, type) {
+    const message = document.getElementById("message");
+    message.innerHTML = text;
+    message.className = type;
+}
+
+// REGISTER FUNCTION
+window.register = async function () {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        showMessage("Isi email dan password terlebih dahulu.", "error-message");
+        return;
+    }
+
+    if (password.length < 6) {
+        showMessage("Password minimal 6 karakter.", "error-message");
+        return;
+    }
+
+    try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+
+        await addDoc(collection(db, "users"), {
+            uid: userCredential.user.uid,
+            email: email,
+            role: "pendonor"
+        });
+
+        showMessage("Daftar berhasil! Mengalihkan ke login...", "success-message");
+
+        setTimeout(() => {
+            window.location.href = "login.html";
+        }, 1000);
+
+    } catch (error) {
+        showMessage("Gagal daftar. Email mungkin sudah digunakan.", "error-message");
+    }
+};
+</script>
+
+<!-- TOGGLE PASSWORD -->
+<script>
+window.togglePassword = function() {
+    const password = document.getElementById("password");
+    password.type = password.type === "password" ? "text" : "password";
+};
+</script>
+
+</body>
+</html>
